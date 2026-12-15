@@ -49,7 +49,17 @@ class DriverBundle extends AbstractBundle
         }
 
         $bundlesMetadata = $builder->getParameter('kernel.bundles_metadata');
-        if (!\is_array($bundlesMetadata) || !isset($bundlesMetadata['FrameworkBundle'])) {
+        if (!\is_array($bundlesMetadata)) {
+            return false;
+        }
+
+        // Symfony 8.2 moved AssetMapper out of FrameworkBundle into its own AssetMapperBundle,
+        // so FrameworkBundle no longer ships Resources/config/asset_mapper.php.
+        if (isset($bundlesMetadata['AssetMapperBundle'])) {
+            return true;
+        }
+
+        if (!isset($bundlesMetadata['FrameworkBundle'])) {
             return false;
         }
 
